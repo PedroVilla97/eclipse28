@@ -1,0 +1,87 @@
+---
+const { title, description } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+  </head>
+
+  <body>
+
+    <header>
+      <a class="logo" href="/">ECLIPSE28</a>
+
+      <nav>
+        <a href="/">Home</a>
+        <a href="/#eclipse">The Eclipse</a>
+        <a href="/#shop">Shop</a>
+      </nav>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer>
+      © 2028 Eclipse28
+    </footer>
+
+  </body>
+</html>
+
+<style is:global>
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    background-color: #080b14;
+    color: #ffffff;
+    font-family: Arial, sans-serif;
+  }
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding: 25px 5%;
+    border-bottom: 1px solid #252936;
+  }
+
+  .logo {
+    font-size: 24px;
+    font-weight: bold;
+    letter-spacing: 3px;
+  }
+
+  nav {
+    display: flex;
+    gap: 25px;
+  }
+
+  a {
+    color: white;
+    text-decoration: none;
+  }
+
+  nav a:hover {
+    color: #ffb347;
+  }
+
+  footer {
+    text-align: center;
+    padding: 30px;
+    color: #999999;
+    border-top: 1px solid #252936;
+  }
+
+</style>

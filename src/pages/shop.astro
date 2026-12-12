@@ -1,0 +1,185 @@
+---
+import Base from '../layouts/Base.astro';
+import { getProducts } from '../lib/shopify';
+
+const products = await getProducts();
+---
+
+<Base
+  title="Shop Eclipse Glasses | Eclipse28"
+  description="Discover our solar eclipse viewing glasses."
+>
+
+  <section class="shop-header">
+
+    <p class="eyebrow">
+      ECLIPSE28 COLLECTION
+    </p>
+
+    <h1>Be ready for totality.</h1>
+
+    <p class="subtitle">
+      Prepare for the extraordinary.
+      Explore our eclipse viewing glasses.
+    </p>
+
+  </section>
+
+
+  <section class="products">
+
+    {products.map((product) => (
+
+      <article class="product-card">
+
+        {product.featuredImage && (
+
+          <img
+            class="product-image"
+            src={product.featuredImage.url}
+            alt={product.featuredImage.altText || product.title}
+          />
+
+        )}
+
+        <div class="product-info">
+
+          <h2>{product.title}</h2>
+
+          <p class="description">
+            {product.description}
+          </p>
+
+          <p class="price">
+            {new Intl.NumberFormat('en-AU', {
+              style: 'currency',
+              currency: product.priceRange.minVariantPrice.currencyCode
+            }).format(
+              Number(product.priceRange.minVariantPrice.amount)
+            )}
+          </p>
+
+          <button
+            class="buy-button"
+            disabled={!product.availableForSale}
+          >
+            {product.availableForSale
+              ? 'Add to cart'
+              : 'Sold out'}
+          </button>
+
+        </div>
+
+      </article>
+
+    ))}
+
+    {products.length === 0 && (
+      <p>No products available yet.</p>
+    )}
+
+  </section>
+
+</Base>
+
+
+<style>
+
+  .shop-header {
+    text-align: center;
+    padding: 80px 20px;
+    background: radial-gradient(
+      ellipse at center,
+      #202338,
+      #080b14 70%
+    );
+  }
+
+  .eyebrow {
+    color: #ffb347;
+    letter-spacing: 4px;
+    font-size: 13px;
+  }
+
+  h1 {
+    font-size: clamp(40px, 7vw, 80px);
+    letter-spacing: -3px;
+    margin: 20px 0;
+  }
+
+  .subtitle {
+    color: #b0b5c5;
+    font-size: 20px;
+    line-height: 1.6;
+  }
+
+  .products {
+    display: grid;
+    grid-template-columns:
+      repeat(auto-fit, minmax(min(280px, 100%), 340px));
+    justify-content: center;
+    gap: 30px;
+    max-width: 1200px;
+    margin: auto;
+    padding: 40px 25px 100px;
+  }
+
+  .product-card {
+    background: #111624;
+    border: 1px solid #252936;
+    border-radius: 20px;
+    overflow: hidden;
+    transition: 0.3s;
+  }
+
+  .product-card:hover {
+    transform: translateY(-5px);
+    border-color: #ffb347;
+  }
+
+  .product-image {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: contain;
+    background: #ffffff;
+    display: block;
+  }
+
+  .product-info {
+    padding: 25px;
+  }
+
+  .description {
+    color: #b0b5c5;
+    line-height: 1.6;
+  }
+
+  .price {
+    font-size: 28px;
+    font-weight: bold;
+    color: #ffb347;
+  }
+
+  .buy-button {
+    width: 100%;
+    padding: 16px;
+    border: none;
+    border-radius: 8px;
+    background: #ffb347;
+    color: #080b14;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+
+  .buy-button:hover {
+    background: #ffffff;
+  }
+
+  .buy-button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+</style>
