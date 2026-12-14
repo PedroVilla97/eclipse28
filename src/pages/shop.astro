@@ -30,57 +30,103 @@ const products = await getProducts();
 
   <section class="products">
 
-    {products.map((product) => (
+  {products.map((product) => (
 
-      <article class="product-card">
+    <article class="product-card">
 
-        {product.featuredImage && (
+      {product.featuredImage && (
+        <img
+          class="product-image"
+          src={product.featuredImage.url}
+          alt={product.featuredImage.altText || product.title}
+        />
+      )}
 
-          <img
-            class="product-image"
-            src={product.featuredImage.url}
-            alt={product.featuredImage.altText || product.title}
+      <div class="product-info">
+
+        <h2>{product.title}</h2>
+
+        <p class="description">
+          {product.description}
+        </p>
+
+        <p class="price">
+          {product.priceRange.minVariantPrice.currencyCode}
+          {' '}
+          {Number(
+            product.priceRange.minVariantPrice.amount
+          ).toFixed(2)}
+        </p>
+
+        <form method="POST" action="/api/cart">
+
+          <input
+            type="hidden"
+            name="action"
+            value="add"
           />
 
-        )}
+          <label>
+            Choose your option
 
-        <div class="product-info">
+            <select name="variantId" required>
 
-          <h2>{product.title}</h2>
+              {product.variants.nodes
+                .filter((variant) => variant.availableForSale)
+                .map((variant) => (
 
-          <p class="description">
-            {product.description}
-          </p>
+                  <option value={variant.id}>
+                    {variant.title} —
+                    {variant.price.currencyCode}
+                    {' '}
+                    {Number(variant.price.amount).toFixed(2)}
+                  </option>
 
-          <p class="price">
-            {new Intl.NumberFormat('en-AU', {
-              style: 'currency',
-              currency: product.priceRange.minVariantPrice.currencyCode
-            }).format(
-              Number(product.priceRange.minVariantPrice.amount)
-            )}
-          </p>
+                ))}
+
+            </select>
+
+          </label>
+
+          <label>
+            Quantity
+
+            <input
+              type="number"
+              name="quantity"
+              value="1"
+              min="1"
+              max="999"
+              required
+            />
+
+          </label>
 
           <button
             class="buy-button"
-            disabled={!product.availableForSale}
+            type="submit"
+            disabled={!product.variants.nodes.some(
+              (variant) => variant.availableForSale
+            )}
           >
-            {product.availableForSale
-              ? 'Add to cart'
-              : 'Sold out'}
+            {product.variants.nodes.some(
+              (variant) => variant.availableForSale
+            ) ? 'Add to cart' : 'Sold out'}
           </button>
 
-        </div>
+        </form>
 
-      </article>
+      </div>
 
-    ))}
+    </article>
 
-    {products.length === 0 && (
-      <p>No products available yet.</p>
-    )}
+  ))}
 
-  </section>
+  {products.length === 0 && (
+    <p>No products available yet.</p>
+  )}
+
+</section>
 
 </Base>
 
