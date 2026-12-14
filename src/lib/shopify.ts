@@ -4,23 +4,32 @@ const version = import.meta.env.PUBLIC_SHOPIFY_API_VERSION;
 
 export async function shopifyRequest(
   query: string,
-  variables = {}
+  variables = {},
+  buyerIp?: string
 ) {
+
+  const privateToken =
+    import.meta.env.SHOPIFY_PRIVATE_ACCESS_TOKEN;
+
+  if (!privateToken) {
+    throw new Error("Missing Shopify private token");
+  }
+
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    'Shopify-Storefront-Private-Token': privateToken
+  };
+
+  if (buyerIp) {
+    headers['Shopify-Storefront-Buyer-IP'] = buyerIp;
+  }
 
   const response = await fetch(
     `https://${domain}/api/${version}/graphql.json`,
     {
       method: 'POST',
-
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Shopify-Storefront-Access-Token': token
-      },
-
-      body: JSON.stringify({
-        query,
-        variables
-      })
+      headers,
+      body: JSON.stringify({ query, variables })
     }
   );
 
@@ -30,8 +39,8 @@ export async function shopifyRequest(
 
   const result = await response.json();
 
-  if (result.errors) {
-    throw new Error(JSON.stringify(result.errors));
+  if (result.errors?.length) {
+    throw new Error("Shopify GraphQL request failed");
   }
 
   return result.data;

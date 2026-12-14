@@ -1,5 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
+import { getProducts } from '../lib/shopify';
+
+const products = await getProducts();
 ---
 
 <Base
@@ -40,13 +43,60 @@ import Base from '../layouts/Base.astro';
     </p>
   </section>
 
-  <section id="shop" class="section">
-    <h2>Get ready for the eclipse</h2>
+<section id="shop" class="section">
 
-    <p>
-      Our eclipse products are coming soon.
-    </p>
-  </section>
+  <p class="eyebrow">THE ECLIPSE28 COLLECTION</p>
+
+  <h2>Get ready for the eclipse</h2>
+
+  <p>
+    Discover our solar eclipse viewing glasses.
+  </p>
+
+  <div class="products">
+
+    {products.map((product) => (
+
+      <article class="product-card">
+
+        {product.featuredImage && (
+          <img
+            src={product.featuredImage.url}
+            alt={product.featuredImage.altText || product.title}
+          />
+        )}
+
+        <div class="product-info">
+
+          <h3>{product.title}</h3>
+
+          <p>{product.description}</p>
+
+          <p class="price">
+            {product.priceRange.minVariantPrice.currencyCode}
+            {' '}
+            {Number(
+              product.priceRange.minVariantPrice.amount
+            ).toFixed(2)}
+          </p>
+
+          <a class="button" href="/shop">
+            Shop now
+          </a>
+
+        </div>
+
+      </article>
+
+    ))}
+
+  </div>
+
+  {products.length === 0 && (
+    <p>No products available yet.</p>
+  )}
+
+</section>
 
 </Base>
 
@@ -130,5 +180,51 @@ import Base from '../layouts/Base.astro';
     color: #b0b5c5;
     line-height: 1.8;
   }
+
+.products {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit, minmax(min(280px, 100%), 340px)
+  );
+  justify-content: center;
+  gap: 30px;
+  margin-top: 40px;
+}
+
+.product-card {
+  background: #111624;
+  border: 1px solid #252936;
+  border-radius: 20px;
+  overflow: hidden;
+  transition: 0.3s;
+}
+
+.product-card:hover {
+  transform: translateY(-8px);
+  border-color: #ffb347;
+}
+
+.product-card img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  background: white;
+  display: block;
+}
+
+.product-info {
+  padding: 25px;
+}
+
+.product-info h3 {
+  font-size: 24px;
+  color: white;
+}
+
+.product-info .price {
+  font-size: 28px;
+  font-weight: bold;
+  color: #ffb347;
+}
 
 </style>

@@ -3,6 +3,8 @@ import Base from '../layouts/Base.astro';
 import { getProducts } from '../lib/shopify';
 
 const products = await getProducts();
+
+
 ---
 
 <Base
@@ -82,6 +84,60 @@ const products = await getProducts();
 
 </Base>
 
+<form method="POST" action="/api/cart">
+
+  <input
+    type="hidden"
+    name="action"
+    value="add"
+  />
+
+  <label>
+    Option
+
+    <select name="variantId" required>
+
+      {product.variants.nodes
+        .filter((variant) => variant.availableForSale)
+        .map((variant) => (
+
+          <option value={variant.id}>
+            {variant.title} —
+            {variant.price.currencyCode}
+            {Number(variant.price.amount).toFixed(2)}
+          </option>
+
+        ))}
+
+    </select>
+  </label>
+
+  <label>
+    Quantity
+
+    <input
+      type="number"
+      name="quantity"
+      value="1"
+      min="1"
+      max="999"
+      required
+    />
+  </label>
+
+  <button
+    class="buy-button"
+    type="submit"
+    disabled={!product.variants.nodes.some(
+      (variant) => variant.availableForSale
+    )}
+  >
+    {product.availableForSale
+      ? 'Add to cart'
+      : 'Sold out'}
+  </button>
+
+</form>
 
 <style>
 
@@ -181,5 +237,27 @@ const products = await getProducts();
     opacity: 0.4;
     cursor: not-allowed;
   }
+
+form {
+  display: grid;
+  gap: 15px;
+}
+
+label {
+  display: grid;
+  gap: 8px;
+  color: #b0b5c5;
+}
+
+input,
+select {
+  width: 100%;
+  padding: 12px;
+  background: #080b14;
+  color: white;
+  border: 1px solid #353a48;
+  border-radius: 8px;
+  font-size: 16px;
+}
 
 </style>

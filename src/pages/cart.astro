@@ -1,0 +1,255 @@
+---
+import Base from '../layouts/Base.astro';
+import { getCart } from '../lib/cart';
+
+export const prerender = false;
+
+Astro.response.headers.set(
+  'Cache-Control', 'private, no-store'
+);
+
+const cartId = await Astro.session?.get('cartId');
+
+let message = await Astro.session?.get('cartMessage');
+
+Astro.session?.delete('cartMessage');
+
+let cart = null;
+
+const buyerIp = import.meta.env.DEV
+  ? undefined
+  : Astro.clientAddress;
+
+try {
+  cart = cartId
+    ? await getCart(cartId, buyerIp)
+    : null;
+} catch {
+  message = 'Unable to load your cart. Please try again.';
+}
+---
+
+<Base
+  title="Your Cart | Eclipse28"
+  description="Review your eclipse glasses order."
+>
+
+  <section class="cart-container">
+
+    <p class="eyebrow">ECLIPSE28</p>
+
+    <h1>Your cart</h1>
+
+    {message && (
+      <p class="notice">{message}</p>
+    )}
+
+    {cart && cart.totalQuantity > 0 ? (
+
+      <>
+
+        <p>{cart.totalQuantity} items</p>
+
+        {cart.lines.nodes.map((line) => (
+
+          <article class="cart-item">
+
+            <div>
+              <h2>{line.merchandise.product.title}</h2>
+
+              <p>{line.merchandise.title}</p>
+
+              <p class="price">
+                {line.cost.totalAmount.currencyCode}
+                {' '}
+                {Number(
+                  line.cost.totalAmount.amount
+                ).toFixed(2)}
+              </p>
+            </div>
+
+            <div class="controls">
+
+              <form action="/api/cart" method="POST">
+
+                <input type="hidden"
+                  name="action" value="update" />
+
+                <input type="hidden"
+                  name="lineId" value={line.id} />
+
+                <input type="number"
+                  name="quantity"
+                  aria-label="Quantity"
+                  value={line.quantity}
+                  min="1" max="999" required />
+
+                <button>Update</button>
+
+              </form>
+
+              <form action="/api/cart" method="POST">
+
+                <input type="hidden"
+                  name="action" value="remove" />
+
+                <input type="hidden"
+                  name="lineId" value={line.id} />
+
+                <button class="remove">Remove</button>
+
+              </form>
+
+            </div>
+
+          </article>
+
+        ))}
+
+        <div class="summary">
+
+          <h2>Order summary</h2>
+
+          <p>Subtotal</p>
+
+          <p class="total">
+            {cart.cost.subtotalAmount.currencyCode}
+            {' '}
+            {Number(
+              cart.cost.subtotalAmount.amount
+            ).toFixed(2)}
+          </p>
+
+          <p>
+            Shipping and applicable taxes calculated at checkout.
+          </p>
+
+          <form action="/api/cart" method="POST">
+
+            <input type="hidden"
+              name="action" value="checkout" />
+
+            <button class="checkout">
+              Proceed to checkout
+            </button>
+
+          </form>
+
+        </div>
+
+      </>
+
+    ) : (
+
+      <p>Your cart is currently empty.</p>
+
+    )}
+
+    <a class="continue" href="/shop">
+      ← Continue shopping
+    </a>
+
+  </section>
+
+</Base>
+
+<style>
+
+  .cart-container {
+    max-width: 1000px;
+    margin: auto;
+    padding: 60px 25px 100px;
+    min-height: 75vh;
+  }
+
+  .eyebrow {
+    color: #ffb347;
+    letter-spacing: 4px;
+  }
+
+  h1 {
+    font-size: clamp(40px, 7vw, 65px);
+    margin: 20px 0;
+  }
+
+  .cart-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 25px;
+    background: #111624;
+    border: 1px solid #252936;
+    border-radius: 15px;
+    padding: 25px;
+    margin: 20px 0;
+  }
+
+  .controls {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .price,
+  .total {
+    color: #ffb347;
+    font-weight: bold;
+    font-size: 24px;
+  }
+
+  input[type="number"] {
+    width: 70px;
+    padding: 10px;
+    background: #080b14;
+    color: white;
+    border: 1px solid #353a48;
+    border-radius: 6px;
+  }
+
+  button {
+    background: #252936;
+    color: white;
+    border: none;
+    padding: 12px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  .remove {
+    color: #ff8888;
+  }
+
+  .summary {
+    background: #111624;
+    padding: 30px;
+    border-radius: 15px;
+    margin-top: 40px;
+  }
+
+  .checkout {
+    width: 100%;
+    background: #ffb347;
+    color: #080b14;
+    font-weight: bold;
+    font-size: 18px;
+    padding: 18px;
+  }
+
+  .checkout:hover {
+    background: white;
+  }
+
+  .continue {
+    display: inline-block;
+    margin-top: 30px;
+    color: #ffb347;
+  }
+
+  .notice {
+    padding: 15px;
+    border: 1px solid #ffb347;
+    border-radius: 8px;
+  }
+
+</style>
