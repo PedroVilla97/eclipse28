@@ -1,10 +1,19 @@
 ---
 import Base from '../layouts/Base.astro';
-import { getProducts } from '../lib/shopify';
+import { getEclipseProducts } from '../lib/shopify';
 
-const products = await getProducts();
+const allProducts = await getEclipseProducts();
 
+const products = allProducts.filter(
+  product => product.handle === 'pokemon-specs'
+);
 
+console.table(
+  products.map((product) => ({
+    title: product.title,
+    handle: product.handle
+  }))
+);
 ---
 
 <Base

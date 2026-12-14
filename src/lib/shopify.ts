@@ -47,6 +47,7 @@ export async function shopifyRequest(
 }
 
 
+
 export async function getProducts() {
 
   const query = `
@@ -91,3 +92,12 @@ export async function getProducts() {
 
   return data.products.nodes;
 }
+
+export async function getEclipseProducts() {
+  const allProducts = await getProducts();
+
+  return allProducts.filter(
+    (product: { handle: string }) => product.handle === 'pokemon-specs'
+  );
+}
+
