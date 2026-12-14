@@ -130,61 +130,6 @@ const products = await getProducts();
 
 </Base>
 
-<form method="POST" action="/api/cart">
-
-  <input
-    type="hidden"
-    name="action"
-    value="add"
-  />
-
-  <label>
-    Option
-
-    <select name="variantId" required>
-
-      {product.variants.nodes
-        .filter((variant) => variant.availableForSale)
-        .map((variant) => (
-
-          <option value={variant.id}>
-            {variant.title} —
-            {variant.price.currencyCode}
-            {Number(variant.price.amount).toFixed(2)}
-          </option>
-
-        ))}
-
-    </select>
-  </label>
-
-  <label>
-    Quantity
-
-    <input
-      type="number"
-      name="quantity"
-      value="1"
-      min="1"
-      max="999"
-      required
-    />
-  </label>
-
-  <button
-    class="buy-button"
-    type="submit"
-    disabled={!product.variants.nodes.some(
-      (variant) => variant.availableForSale
-    )}
-  >
-    {product.availableForSale
-      ? 'Add to cart'
-      : 'Sold out'}
-  </button>
-
-</form>
-
 <style>
 
   .shop-header {
