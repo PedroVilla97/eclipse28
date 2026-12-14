@@ -1,5 +1,13 @@
 ---
-const { title, description } = Astro.props;
+const {
+  title,
+  description,
+  noindex = false
+} = Astro.props;
+
+const canonicalURL = Astro.site
+  ? new URL(Astro.url.pathname, Astro.site)
+  : null;
 ---
 
 <!doctype html>
@@ -9,6 +17,30 @@ const { title, description } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <title>{title}</title>
+    <meta
+  name="description"
+  content={description}
+/>
+
+<meta
+  name="robots"
+  content={noindex ? "noindex, follow" : "index, follow"}
+/>
+
+{canonicalURL && !noindex && (
+  <link rel="canonical" href={canonicalURL.href} />
+)}
+
+<meta property="og:title" content={title} />
+
+<meta
+  property="og:description"
+  content={description}
+/>
+
+<meta property="og:type" content="website" />
+
+<meta property="og:locale" content="en_AU" />
   </head>
 
   <body>
