@@ -1,0 +1,129 @@
+---
+import Base from '../layouts/Base.astro';
+
+import { getProducts } from '../lib/products';
+
+export const prerender = false;
+
+const products = await getProducts();
+---
+
+<Base
+  title="Database Test | Eclipse28"
+  description="Testing our own PostgreSQL backend."
+  noindex={true}
+>
+
+  <section class="container">
+
+    <p class="eyebrow">
+      ECLIPSE28 DATABASE
+    </p>
+
+    <h1>Our own products.</h1>
+
+    <p>
+      These products are loaded directly from PostgreSQL.
+    </p>
+
+    <div class="products">
+
+      {products.map((product) => (
+
+        <article class="product-card">
+
+          {product.imageUrl && (
+
+            <img
+              src={product.imageUrl}
+              alt={product.name}
+            />
+
+          )}
+
+          <div class="product-info">
+
+            <h2>{product.name}</h2>
+
+            <p>{product.description}</p>
+
+            <p class="price">
+
+              {new Intl.NumberFormat('en-AU', {
+                style: 'currency',
+                currency: product.currency
+              }).format(product.priceCents / 100)}
+
+            </p>
+
+            <p>
+              Available stock: {product.stock}
+            </p>
+
+          </div>
+
+        </article>
+
+      ))}
+
+    </div>
+
+    {products.length === 0 && (
+      <p>No products found.</p>
+    )}
+
+  </section>
+
+</Base>
+
+<style>
+
+  .container {
+    max-width: 1200px;
+    margin: auto;
+    padding: 80px 25px;
+  }
+
+  .eyebrow {
+    color: #ffb347;
+    letter-spacing: 4px;
+    font-size: 13px;
+  }
+
+  h1 {
+    font-size: clamp(40px, 7vw, 75px);
+  }
+
+  .products {
+    display: grid;
+    grid-template-columns:
+      repeat(auto-fit, minmax(min(300px, 100%), 380px));
+    gap: 30px;
+    margin-top: 40px;
+  }
+
+  .product-card {
+    background: #111624;
+    border: 1px solid #252936;
+    border-radius: 20px;
+    overflow: hidden;
+  }
+
+  .product-card img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: contain;
+    background: white;
+  }
+
+  .product-info {
+    padding: 30px;
+  }
+
+  .price {
+    color: #ffb347;
+    font-size: 32px;
+    font-weight: bold;
+  }
+
+</style>
