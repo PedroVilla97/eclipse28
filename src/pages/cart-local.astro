@@ -1,0 +1,256 @@
+---
+import Base from '../layouts/Base.astro';
+
+import {
+  getCartLines,
+  type CartItem
+} from '../lib/local-cart';
+
+export const prerender = false;
+
+Astro.response.headers.set(
+  'Cache-Control', 'private, no-store'
+);
+
+const items: CartItem[] =
+  await Astro.session?.get('localCart') ?? [];
+
+const message =
+  await Astro.session?.get('localCartMessage');
+
+Astro.session?.delete('localCartMessage');
+
+const lines = await getCartLines(items);
+
+const subtotal = lines.reduce(
+  (total, line) => total + line.totalCents,
+  0
+);
+
+const unavailable = lines.some(
+  line => !line.available
+);
+---
+
+<Base
+  title="Your cart | Eclipse28"
+  description="Review your order."
+  noindex={true}
+>
+
+  <section class="cart">
+
+    <h1>Your cart</h1>
+
+    {message && (
+      <p class="notice">{message}</p>
+    )}
+
+    {lines.length === 0 && (
+      <p>Your cart is empty.</p>
+    )}
+
+    {lines.map(line => (
+
+      <article class="cart-item">
+
+        {line.product?.imageUrl && (
+          <img
+            src={line.product.imageUrl}
+            alt={line.product.name}
+          />
+        )}
+
+        <div class="item-info">
+
+          <h2>
+            {line.product?.name ?? 'Unavailable product'}
+          </h2>
+
+          <p class="price">
+            {line.product
+              ? `AUD ${(line.totalCents / 100).toFixed(2)}`
+              : 'Unavailable'}
+          </p>
+
+          {!line.available && (
+            <p class="notice">
+              Please check availability or remove this item.
+            </p>
+          )}
+
+          {line.product && line.product.stock > 0 && (
+
+            <form action="/api/cart-local" method="POST">
+
+              <input
+                type="hidden"
+                name="action"
+                value="update"
+              />
+
+              <input
+                type="hidden"
+                name="productId"
+                value={line.productId}
+              />
+
+              <input
+                type="number"
+                name="quantity"
+                value={line.quantity}
+                min="1"
+                max={Math.min(line.product.stock, 999)}
+                aria-label="Quantity"
+                required
+              />
+
+              <button>Update</button>
+
+            </form>
+
+          )}
+
+          <form action="/api/cart-local" method="POST">
+
+            <input
+              type="hidden"
+              name="action"
+              value="remove"
+            />
+
+            <input
+              type="hidden"
+              name="productId"
+              value={line.productId}
+            />
+
+            <button class="remove">Remove</button>
+
+          </form>
+
+        </div>
+
+      </article>
+
+    ))}
+
+    {lines.length > 0 && (
+
+      <div class="summary">
+
+        <h2>Order summary</h2>
+
+        <p>Subtotal</p>
+
+        <p class="total">
+          AUD {(subtotal / 100).toFixed(2)}
+        </p>
+
+        <p>
+          {unavailable
+            ? 'Some items are unavailable.'
+            : 'Checkout coming soon.'}
+        </p>
+
+      </div>
+
+    )}
+
+    <a class="continue" href="/shop-local">
+      ← Continue shopping
+    </a>
+
+  </section>
+
+</Base>
+
+<style>
+
+  .cart {
+    max-width: 1000px;
+    margin: auto;
+    padding: 60px 25px;
+    min-height: 75vh;
+  }
+
+  h1 {
+    font-size: 55px;
+  }
+
+  .cart-item {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 30px;
+    padding: 25px;
+    margin: 20px 0;
+    background: #111624;
+    border: 1px solid #252936;
+    border-radius: 16px;
+  }
+
+  .cart-item img {
+    width: 180px;
+    max-width: 100%;
+    aspect-ratio: 1;
+    object-fit: contain;
+    background: white;
+    border-radius: 12px;
+  }
+
+  .item-info {
+    flex: 1;
+  }
+
+  .price,
+  .total {
+    color: #ffb347;
+    font-size: 26px;
+    font-weight: bold;
+  }
+
+  form {
+    margin: 10px 0;
+  }
+
+  input[type="number"] {
+    width: 80px;
+    padding: 12px;
+    background: #080b14;
+    color: white;
+    border: 1px solid #353a48;
+    border-radius: 8px;
+  }
+
+  button {
+    padding: 12px 20px;
+    background: #252936;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  .remove {
+    color: #ff8888;
+  }
+
+  .summary {
+    padding: 30px;
+    margin-top: 30px;
+    background: #111624;
+    border-radius: 16px;
+  }
+
+  .continue {
+    display: inline-block;
+    margin-top: 30px;
+    color: #ffb347;
+  }
+
+  .notice {
+    color: #ffb347;
+  }
+
+</style>
