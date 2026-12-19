@@ -1,6 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 
+import { randomUUID } from 'node:crypto';
+
 import {
   getCartLines,
   type CartItem
@@ -30,6 +32,25 @@ const subtotal = lines.reduce(
 const unavailable = lines.some(
   line => !line.available
 );
+
+let checkoutId: string | undefined =
+  await Astro.session?.get('localCheckoutId');
+
+if (
+  lines.length > 0 &&
+  !unavailable &&
+  !checkoutId
+) {
+
+  checkoutId = randomUUID();
+
+  Astro.session?.set(
+    'localCheckoutId',
+    checkoutId
+  );
+
+}
+
 ---
 
 <Base
@@ -148,9 +169,33 @@ const unavailable = lines.some(
         </p>
 
         <p>
-          {unavailable
-            ? 'Some items are unavailable.'
-            : 'Checkout coming soon.'}
+          {unavailable ? (
+
+  <p>Some products are unavailable.</p>
+
+) : (
+
+  <form method="POST" action="/api/orders-local">
+
+    <input
+      type="hidden"
+      name="action"
+      value="create"
+    />
+
+    <input
+      type="hidden"
+      name="checkoutId"
+      value={checkoutId}
+    />
+
+    <button class="checkout-button">
+      Proceed to checkout
+    </button>
+
+  </form>
+
+)}
         </p>
 
       </div>
@@ -251,6 +296,22 @@ const unavailable = lines.some(
 
   .notice {
     color: #ffb347;
+
+  .checkout-button {
+  background: #ffb347;
+  color: #080b14;
+  width: 100%;
+  padding: 18px;
+  font-size: 18px;
+  font-weight: bold;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+ }
+
+ .checkout-button:hover {
+  background: white;
+ }  
   }
 
 </style>

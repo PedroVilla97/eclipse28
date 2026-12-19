@@ -1,0 +1,212 @@
+---
+import Base from '../layouts/Base.astro';
+import { getOrder } from '../lib/orders';
+
+export const prerender = false;
+
+Astro.response.headers.set(
+  'Cache-Control', 'private, no-store'
+);
+
+const orderId: string | undefined =
+  await Astro.session?.get('localOrderId');
+
+const order = orderId
+  ? await getOrder(orderId)
+  : null;
+
+const mockEnabled =
+  import.meta.env.DEV &&
+  import.meta.env.ENABLE_MOCK_CHECKOUT === 'true';
+---
+
+<Base
+  title="Your order | Eclipse28"
+  description="Review your order."
+  noindex={true}
+>
+
+  <section class="order">
+
+    {order ? (
+
+      <>
+
+        <h1>Your order</h1>
+
+        <p>Order reference: {order.id}</p>
+
+        <p class="status">
+          {order.status.replaceAll('_', ' ')}
+        </p>
+
+        {order.lines.map(line => (
+
+          <article class="order-line">
+
+            <div>
+
+              <h2>{line.productName}</h2>
+
+              <p>Quantity: {line.quantity}</p>
+
+            </div>
+
+            <p class="price">
+              AUD {(
+                line.unitPriceCents *
+                line.quantity / 100
+              ).toFixed(2)}
+            </p>
+
+          </article>
+
+        ))}
+
+        <div class="summary">
+
+          <h2>Order total</h2>
+
+          <p class="total">
+            AUD {(order.totalCents / 100).toFixed(2)}
+          </p>
+
+          {order.status === 'pending_payment' &&
+           mockEnabled && (
+
+            <>
+
+              <p>
+                Development mode. No real money is charged.
+              </p>
+
+              <form action="/api/orders-local" method="POST">
+
+                <button
+                  class="pay"
+                  name="action"
+                  value="pay"
+                >
+                  Simulate successful payment
+                </button>
+
+                <button
+                  class="cancel"
+                  name="action"
+                  value="cancel"
+                >
+                  Cancel order
+                </button>
+
+              </form>
+
+            </>
+
+          )}
+
+          {order.status === 'paid' && (
+            <p class="success">
+              Test payment confirmed.
+            </p>
+          )}
+
+          {order.status === 'cancelled' && (
+            <p>
+              Order cancelled. Stock released.
+            </p>
+          )}
+
+        </div>
+
+      </>
+
+    ) : (
+
+      <p>No order found.</p>
+
+    )}
+
+    <a class="continue" href="/shop-local">
+      ← Continue shopping
+    </a>
+
+  </section>
+
+</Base>
+
+<style>
+
+  .order {
+    max-width: 1000px;
+    margin: auto;
+    padding: 60px 25px;
+  }
+
+  h1 {
+    font-size: clamp(36px, 7vw, 55px);
+  }
+
+  .status {
+    color: #ffb347;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+  }
+
+  .order-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    background: #111624;
+    padding: 25px;
+    border-radius: 12px;
+    margin: 20px 0;
+  }
+
+  .price,
+  .total {
+    color: #ffb347;
+    font-size: 28px;
+    font-weight: bold;
+  }
+
+  .summary {
+    margin-top: 40px;
+    padding: 30px;
+    background: #111624;
+    border-radius: 16px;
+  }
+
+  button {
+    display: block;
+    width: 100%;
+    padding: 16px;
+    margin-top: 15px;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  .pay {
+    background: #ffb347;
+    color: #080b14;
+  }
+
+  .cancel {
+    background: #252936;
+    color: #ff8888;
+  }
+
+  .success {
+    color: #86efac;
+  }
+
+  .continue {
+    display: inline-block;
+    margin-top: 30px;
+    color: #ffb347;
+  }
+
+</style>
